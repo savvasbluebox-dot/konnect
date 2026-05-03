@@ -3,6 +3,8 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
 }
 
 @theme inline {
@@ -23,4 +25,45 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  padding-bottom: var(--safe-bottom);
+}
+
+.phone-mode aside.sidebar-desktop {
+  display: none !important;
+}
+
+.phone-mode .phone-bottom-nav {
+  display: flex !important;
+}
+
+.phone-mode .main-content-constrained {
+  max-width: 390px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.phone-bottom-nav-spacer {
+  display: none;
+}
+
+.phone-mode .phone-bottom-nav-spacer {
+  display: block;
+  height: calc(56px + var(--safe-bottom));
+}
+
+/* Conversation page: push MessageInput above bottom nav in phone mode */
+.phone-mode .message-list-container {
+  padding-bottom: calc(56px + var(--safe-bottom));
+}
+
+html.device-iphone {
+  --safe-bottom: env(safe-area-inset-bottom, 34px);
+}
+
+html.device-samsung {
+  --safe-bottom: env(safe-area-inset-bottom, 24px);
+}
+
+html.device-android {
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
 }
