@@ -149,3 +149,123 @@ export const friendsRelations = relations(friends, ({ one }) => ({
     references: [users.id],
   }),
 }))
+
+export const friend_requests = pgTable('friend_requests', {
+  id: text('id').primaryKey(),
+  fromUserId: text('from_user_id')
+    .notNull()
+    .references(() => users.id),
+  toUserId: text('to_user_id')
+    .notNull()
+    .references(() => users.id),
+  status: text('status').notNull().default('pending'),
+  createdAt: timestamp('created_at', { mode: 'date' }).notNull().defaultNow(),
+})
+
+export type FriendRequest = typeof friend_requests.$inferSelect
+export type NewFriendRequest = typeof friend_requests.$inferInsert
+
+export const friend_requestsRelations = relations(friend_requests, ({ one }) => ({
+  fromUser: one(users, {
+    fields: [friend_requests.fromUserId],
+    references: [users.id],
+  }),
+  toUser: one(users, {
+    fields: [friend_requests.toUserId],
+    references: [users.id],
+  }),
+}))
+
+export const notifications = pgTable('notifications', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id),
+  type: text('type').notNull(),
+  fromUserId: text('from_user_id')
+    .notNull()
+    .references(() => users.id),
+  postId: text('post_id')
+    .references(() => posts.id),
+  isRead: integer('is_read').notNull().default(0),
+  createdAt: timestamp('created_at', { mode: 'date' }).notNull().defaultNow(),
+})
+
+export type Notification = typeof notifications.$inferSelect
+export type NewNotification = typeof notifications.$inferInsert
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+  fromUser: one(users, {
+    fields: [notifications.fromUserId],
+    references: [users.id],
+  }),
+  post: one(posts, {
+    fields: [notifications.postId],
+    references: [posts.id],
+  }),
+}))
+
+export const saved_posts = pgTable('saved_posts', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id),
+  postId: text('post_id')
+    .notNull()
+    .references(() => posts.id),
+  createdAt: timestamp('created_at', { mode: 'date' }).notNull().defaultNow(),
+})
+
+export type SavedPost = typeof saved_posts.$inferSelect
+export type NewSavedPost = typeof saved_posts.$inferInsert
+
+export const saved_postsRelations = relations(saved_posts, ({ one }) => ({
+  user: one(users, {
+    fields: [saved_posts.userId],
+    references: [users.id],
+  }),
+  post: one(posts, {
+    fields: [saved_posts.postId],
+    references: [posts.id],
+  }),
+}))
+
+export const blocked_users = pgTable('blocked_users', {
+  id: text('id').primaryKey(),
+  blockerId: text('blocker_id')
+    .notNull()
+    .references(() => users.id),
+  blockedId: text('blocked_id')
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp('created_at', { mode: 'date' }).notNull().defaultNow(),
+})
+
+export type BlockedUser = typeof blocked_users.$inferSelect
+export type NewBlockedUser = typeof blocked_users.$inferInsert
+
+export const blocked_usersRelations = relations(blocked_users, ({ one }) => ({
+  blocker: one(users, {
+    fields: [blocked_users.blockerId],
+    references: [users.id],
+  }),
+  blocked: one(users, {
+    fields: [blocked_users.blockedId],
+    references: [users.id],
+  }),
+}))
+
+export const user_preferences = pgTable('user_preferences', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id),
+  darkMode: text('dark_mode').notNull().default('system'),
+})
+
+export type UserPreference = typeof user_preferences.$inferSelect
+export type NewUserPreference = typeof user_preferences.$inferInsert

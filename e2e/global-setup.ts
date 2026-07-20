@@ -9,5 +9,10 @@ module.exports = async function () {
   db.exec('DELETE FROM posts')
   db.exec('DELETE FROM friends')
   db.exec('DELETE FROM users')
+  db.exec('DELETE FROM friend_requests')
+  db.exec('DELETE FROM notifications')
+  db.exec('DELETE FROM saved_posts')
+  db.exec('DELETE FROM blocked_users')
+  db.exec('DELETE FROM user_preferences')
   db.close()
 }

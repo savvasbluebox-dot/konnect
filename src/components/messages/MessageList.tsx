@@ -60,6 +60,7 @@ export default function MessageList({
           messageList.map((msg) => (
             <MessageCard
               key={msg.id}
+              id={msg.id}
               content={msg.content}
               imageUrl={msg.imageUrl}
               createdAt={msg.createdAt}

@@ -2,15 +2,20 @@
 
 import { eq } from 'drizzle-orm'
 import { db } from '../../db'
-import { replies } from '../../db/schema'
+import { replies, posts } from '../../db/schema'
 import { getSession, generateId } from '../../lib/auth'
 import { redirect } from 'next/navigation'
+import { createNotification } from './notifications'
 
 export async function createReply(postId: string, content: string) {
   const session = await getSession()
   if (!session) return redirect('/')
 
   if (!content.trim()) return redirect('/')
+
+  const post = await db.query.posts.findFirst({
+    where: eq(posts.id, postId),
+  })
 
   await db.insert(replies).values({
     id: generateId(),
@@ -19,6 +24,10 @@ export async function createReply(postId: string, content: string) {
     content: content.trim(),
     createdAt: new Date(),
   })
+
+  if (post && post.authorId !== session.user.id) {
+    await createNotification(post.authorId, 'reply', session.user.id, postId)
+  }
 
   redirect('/')
 }

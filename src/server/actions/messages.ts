@@ -2,7 +2,7 @@
 
 import { eq, and, or, desc, asc } from 'drizzle-orm'
 import { db } from '../../db'
-import { messages, users } from '../../db/schema'
+import { messages, users, blocked_users } from '../../db/schema'
 import { getSession, generateId } from '../../lib/auth'
 import { redirect } from 'next/navigation'
 import fs from 'fs'
@@ -184,6 +184,19 @@ export async function searchUsers(query: string) {
     .slice(0, 10)
 }
 
+export async function deleteMessage(messageId: string) {
+  const session = await getSession()
+  if (!session) return
+
+  const message = await db.query.messages.findFirst({
+    where: eq(messages.id, messageId),
+  })
+
+  if (!message || message.senderId !== session.user.id) return
+
+  await db.delete(messages).where(eq(messages.id, messageId))
+}
+
 export async function startConversation(recipientId: string, content: string) {
   const session = await getSession()
   if (!session) return redirect('/')
@@ -198,4 +211,15 @@ export async function startConversation(recipientId: string, content: string) {
   })
 
   redirect(`/messages/${recipientId}`)
+}
+
+export async function getBlockedUserIds() {
+  const session = await getSession()
+  if (!session) return []
+
+  const blocked = await db.query.blocked_users.findMany({
+    where: eq(blocked_users.blockerId, session.user.id),
+  })
+
+  return blocked.map((b) => b.blockedId)
 }

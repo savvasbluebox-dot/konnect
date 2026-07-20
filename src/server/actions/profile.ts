@@ -16,7 +16,25 @@ export async function getCurrentUser() {
     id: session.user.id,
     username: session.user.username,
     avatarUrl: session.user.avatarUrl,
+    bio: session.user.bio,
   }
+}
+
+export async function updateBio(formData: FormData) {
+  const session = await getSession()
+  if (!session) return redirect('/')
+
+  const bio = formData.get('bio') as string
+  if (bio && bio.length > 200) {
+    return { error: 'Bio must be 200 characters or less' }
+  }
+
+  await db
+    .update(users)
+    .set({ bio: bio || null })
+    .where(eq(users.id, session.user.id))
+
+  redirect('/')
 }
 
 export async function updateUsername(formData: FormData) {

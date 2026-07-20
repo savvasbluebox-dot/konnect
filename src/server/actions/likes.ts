@@ -2,9 +2,10 @@
 
 import { eq, and } from 'drizzle-orm'
 import { db } from '../../db'
-import { likes } from '../../db/schema'
+import { likes, posts } from '../../db/schema'
 import { getSession, generateId } from '../../lib/auth'
 import { redirect } from 'next/navigation'
+import { createNotification } from './notifications'
 
 export async function toggleLike(postId: string) {
   const session = await getSession()
@@ -17,12 +18,20 @@ export async function toggleLike(postId: string) {
   if (existing) {
     await db.delete(likes).where(eq(likes.id, existing.id))
   } else {
+    const post = await db.query.posts.findFirst({
+      where: eq(posts.id, postId),
+    })
+
     await db.insert(likes).values({
       id: generateId(),
       userId: session.user.id,
       postId,
       createdAt: new Date(),
     })
+
+    if (post && post.authorId !== session.user.id) {
+      await createNotification(post.authorId, 'like', session.user.id, postId)
+    }
   }
 
   redirect('/')
